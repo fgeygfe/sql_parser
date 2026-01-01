@@ -1,0 +1,9 @@
+{
+  "is-main": true,
+  "import": [
+    "fgeygfe/sql_parser/lib/lexer",
+    "fgeygfe/sql_parser/lib/parser",
+    "fgeygfe/sql_parser/lib/ast"
+  ]
+}
+

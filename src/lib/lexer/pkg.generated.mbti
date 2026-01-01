@@ -1,0 +1,61 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "fgeygfe/sql_parser/lib/lexer"
+
+// Values
+pub fn tokenize(String) -> Array[Token]
+
+// Errors
+
+// Types and methods
+pub enum Token {
+  Select
+  From
+  Where
+  Insert
+  Into
+  Update
+  Delete
+  Create
+  Table
+  Set
+  Order
+  By
+  Limit
+  Values
+  As
+  And
+  Or
+  Not
+  Null
+  Eq
+  Ne
+  Lt
+  Le
+  Gt
+  Ge
+  Plus
+  Minus
+  Star
+  Slash
+  Comma
+  Semicolon
+  Dot
+  LParen
+  RParen
+  Identifier(String)
+  IntLiteral(Int)
+  FloatLiteral(Double)
+  StringLiteral(String)
+  BoolLiteral(Bool)
+  Asc
+  Desc
+  EOF
+}
+pub impl Compare for Token
+pub impl Eq for Token
+pub impl Show for Token
+
+// Type aliases
+
+// Traits
+

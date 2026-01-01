@@ -1,0 +1,142 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "fgeygfe/sql_parser/lib/ast"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) struct Assignment {
+  column : String
+  value : Expression
+}
+pub impl Compare for Assignment
+pub impl Eq for Assignment
+
+pub(all) enum BinaryOp {
+  Eq
+  Ne
+  Lt
+  Le
+  Gt
+  Ge
+  And
+  Or
+  Add
+  Sub
+  Mul
+  Div
+}
+pub impl Compare for BinaryOp
+pub impl Eq for BinaryOp
+
+pub(all) struct Column {
+  name : String
+  column_alias : String?
+}
+pub impl Compare for Column
+pub impl Eq for Column
+
+pub(all) struct ColumnDef {
+  name : String
+  data_type : String
+  nullable : Bool
+}
+pub impl Compare for ColumnDef
+pub impl Eq for ColumnDef
+
+pub(all) struct CreateTableStmt {
+  table : String
+  columns : Array[ColumnDef]
+}
+pub impl Compare for CreateTableStmt
+pub impl Eq for CreateTableStmt
+
+pub(all) struct DeleteStmt {
+  table : String
+  where_clause : Expression?
+}
+pub impl Compare for DeleteStmt
+pub impl Eq for DeleteStmt
+
+pub(all) enum Expression {
+  BinaryOp(BinaryOp, Expression, Expression)
+  UnaryOp(UnaryOp, Expression)
+  ColumnRef(String)
+  Value(Value)
+  FunctionCall(String, Array[Expression])
+}
+pub impl Compare for Expression
+pub impl Eq for Expression
+
+pub(all) struct InsertStmt {
+  table : String
+  columns : Array[String]
+  values : Array[Array[Value]]
+}
+pub impl Compare for InsertStmt
+pub impl Eq for InsertStmt
+
+pub(all) struct OrderBy {
+  column : String
+  direction : OrderDirection
+}
+pub impl Compare for OrderBy
+pub impl Eq for OrderBy
+
+pub(all) enum OrderDirection {
+  Asc
+  Desc
+}
+pub impl Compare for OrderDirection
+pub impl Eq for OrderDirection
+
+pub(all) struct SelectStmt {
+  columns : Array[Column]
+  from : String?
+  where_clause : Expression?
+  order_by : Array[OrderBy]
+  limit : Int?
+}
+pub impl Compare for SelectStmt
+pub impl Eq for SelectStmt
+
+pub(all) enum Statement {
+  Select(SelectStmt)
+  Insert(InsertStmt)
+  Update(UpdateStmt)
+  Delete(DeleteStmt)
+  CreateTable(CreateTableStmt)
+}
+pub impl Compare for Statement
+pub impl Eq for Statement
+
+pub(all) enum UnaryOp {
+  Not
+  Neg
+}
+pub impl Compare for UnaryOp
+pub impl Eq for UnaryOp
+
+pub(all) struct UpdateStmt {
+  table : String
+  set : Array[Assignment]
+  where_clause : Expression?
+}
+pub impl Compare for UpdateStmt
+pub impl Eq for UpdateStmt
+
+pub(all) enum Value {
+  Int(Int)
+  Float(Double)
+  String(String)
+  Bool(Bool)
+  Null
+}
+pub impl Compare for Value
+pub impl Eq for Value
+
+// Type aliases
+
+// Traits
+

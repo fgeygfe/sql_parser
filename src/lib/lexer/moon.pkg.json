@@ -1,0 +1,14 @@
+{
+  "is-main": false,
+  "pre-build": [
+    {
+      "command": "node $mod_dir/.mooncakes/moonbitlang/ulex/boot/snapshot/moonlex.js $input -o $output",
+      "input": "lexer.mbtx",
+      "output": "lexer.mbt"
+    }
+  ],
+  "import": [
+    "moonbitlang/ulex-runtime/lexbuf"
+  ]
+}
+

@@ -1,0 +1,212 @@
+{
+pub suberror LexError {
+  EndOfInput
+  UnexpectedEndOfFile
+}
+
+pub enum Token {
+  // 关键字
+  Select
+  From
+  Where
+  Insert
+  Into
+  Update
+  Delete
+  Create
+  Table
+  Set
+  Order
+  By
+  Limit
+  Values
+  As
+  And
+  Or
+  Not
+  Null
+  
+  // 运算符
+  Eq          // =
+  Ne          // !=
+  Lt          // <
+  Le          // <=
+  Gt          // >
+  Ge          // >=
+  Plus        // +
+  Minus       // -
+  Star        // *
+  Slash       // /
+  Comma       // ,
+  Semicolon   // ;
+  Dot         // .
+  
+  // 括号
+  LParen      // (
+  RParen      // )
+  
+  // 字面量
+  Identifier(String)
+  IntLiteral(Int)
+  FloatLiteral(Double)
+  StringLiteral(String)
+  BoolLiteral(Bool)
+  
+  // 其他
+  Asc
+  Desc
+  EOF
+} derive(Show)
+}
+
+// 主 token 函数
+rule token[T : @lexbuf.IStringLexbuf](lexbuf : T) -> Token raise LexError {
+  parse {
+    // 跳过空白字符
+    [' ' '\t' '\n' '\r']+ => { token(lexbuf) }
+    
+    // 运算符（多字符运算符必须在单字符之前）
+    "!=" => { Ne }
+    "<=" => { Le }
+    ">=" => { Ge }
+    "=" => { Eq }
+    "<" => { Lt }
+    ">" => { Gt }
+    "+" => { Plus }
+    "-" => { Minus }
+    "*" => { Star }
+    "/" => { Slash }
+    "," => { Comma }
+    ";" => { Semicolon }
+    "." => { Dot }
+    "(" => { LParen }
+    ")" => { RParen }
+    
+    // 字符串字面量（双引号）
+    ['"'] => {
+      let buf = StringBuilder::new()
+      read_string(lexbuf, buf, '"')
+      StringLiteral(buf.to_string())
+    }
+    
+    // 字符串字面量（单引号）
+    ['\''] => {
+      let buf = StringBuilder::new()
+      read_string(lexbuf, buf, '\'')
+      StringLiteral(buf.to_string())
+    }
+    
+    // 浮点数（必须在整数之前，因为浮点数包含整数部分）
+    ['0'-'9']+ '.' ['0'-'9']+ as num_str => {
+      FloatLiteral(num_str.to_double().unwrap())
+    }
+    
+    // 整数
+    ['0'-'9']+ as num_str => {
+      IntLiteral(num_str.to_int().unwrap())
+    }
+    
+    // 标识符或关键字（字母或下划线开头，可包含字母、数字、下划线）
+    (['a'-'z' 'A'-'Z' '_'] (['a'-'z' 'A'-'Z' '0'-'9' '_']*)) as id => {
+      let upper = id.to_upper()
+      match upper {
+        "SELECT" => Select
+        "FROM" => From
+        "WHERE" => Where
+        "INSERT" => Insert
+        "INTO" => Into
+        "UPDATE" => Update
+        "DELETE" => Delete
+        "CREATE" => Create
+        "TABLE" => Table
+        "SET" => Set
+        "ORDER" => Order
+        "BY" => By
+        "LIMIT" => Limit
+        "VALUES" => Values
+        "AS" => As
+        "AND" => And
+        "OR" => Or
+        "NOT" => Not
+        "NULL" => Null
+        "ASC" => Asc
+        "DESC" => Desc
+        "TRUE" => BoolLiteral(true)
+        "FALSE" => BoolLiteral(false)
+        _ => Identifier(id)
+      }
+    }
+    
+    // EOF
+    "" => { EOF }
+  }
+}
+
+// 读取字符串字面量
+rule read_string[T : @lexbuf.IStringLexbuf](lexbuf : T, buf : StringBuilder, quote : Char) -> Unit raise LexError {
+  parse {
+    ['"'] => {
+      if quote == '"' {
+        ()
+      } else {
+        buf.write_char('"')
+        read_string(lexbuf, buf, quote)
+      }
+    }
+    ['\''] => {
+      if quote == '\'' {
+        ()
+      } else {
+        buf.write_char('\'')
+        read_string(lexbuf, buf, quote)
+      }
+    }
+    (_ \ ['"' '\''])+ as text => {
+      buf.write_string(text)
+      read_string(lexbuf, buf, quote)
+    }
+    "" => { raise(UnexpectedEndOfFile) }
+  }
+}
+
+{
+///|
+/// 主 tokenize 函数
+pub fn tokenize(input : String) -> Array[(Token, Int, Int)] {
+  let tokens : Array[(Token, Int, Int)] = []
+  let lexbuf = @lexbuf.StringLexbuf::from_string(input)
+  let mut done = false
+  
+  while !done {
+    try {
+      let start_pos = lexbuf.curr_pos()
+      let token = token(lexbuf)
+      let end_pos = lexbuf.curr_pos()
+      
+      match token {
+        EOF => {
+          tokens.push((token, start_pos, end_pos))
+          done = true
+        }
+        _ => {
+          tokens.push((token, start_pos, end_pos))
+        }
+      }
+    } catch {
+      EndOfInput => {
+        let pos = lexbuf.curr_pos()
+        tokens.push((EOF, pos, pos))
+        done = true
+      }
+      _ => {
+        let pos = lexbuf.curr_pos()
+        tokens.push((EOF, pos, pos))
+        done = true
+      }
+    }
+  } else {
+    tokens
+  }
+}
+}
+

@@ -1,0 +1,15 @@
+{
+  "is-main": false,
+  "import": [
+    "fgeygfe/sql_parser/lib/ast",
+    "fgeygfe/sql_parser/lib/lexer"
+  ],
+  "pre-build": [
+    {
+      "command": "node $mod_dir/.mooncakes/moonbitlang/yacc/boot/moonyacc.cjs $input --input-mode pull -o $output",
+      "input": "parser.mbty",
+      "output": "parser.mbt"
+    }
+  ]
+}
+

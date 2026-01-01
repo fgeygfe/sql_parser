@@ -1,0 +1,6 @@
+.DS_Store
+target/
+.mooncakes/
+.moonagent/
+src/lib/lexer/lexer.mbt
+src/lib/parser/parser.mbt

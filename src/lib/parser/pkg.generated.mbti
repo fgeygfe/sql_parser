@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "fgeygfe/sql_parser/lib/parser"
+
+import(
+  "fgeygfe/sql_parser/lib/ast"
+  "fgeygfe/sql_parser/lib/lexer"
+)
+
+// Values
+pub fn parse_select(() -> (@lexer.Token, Int, Int)) -> Result[@ast.SelectStmt, ParseError]
+
+pub fn parse_sql(() -> (@lexer.Token, Int, Int)) -> Result[@ast.Statement, ParseError]
+
+// Errors
+
+// Types and methods
+pub enum ParseError {
+  UnexpectedToken(String)
+  UnexpectedEOF
+  InvalidSyntax(String)
+}
+pub impl Eq for ParseError
+pub impl Show for ParseError
+
+// Type aliases
+pub type TokenReader = () -> (@lexer.Token, Int, Int)
+
+// Traits
+
